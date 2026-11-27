@@ -1,0 +1,1129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0a1628">
+<title>口述物品台账 · 开源版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a1628; --panel:#0f1e33; --card:#13243c; --line:rgba(255,255,255,.12); --line2:rgba(255,255,255,.22);
+  --tx:#f0f6ff; --tx2:#9db0c9; --tx3:#6b7f99;
+  --gold:#fcd34d; --amber:#f59e0b; --teal:#5ec9a8; --red:#f87171;
+}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--tx);
+  font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  padding:0 0 40px;-webkit-text-size-adjust:100%;
+}
+.wrap{max-width:660px;margin:0 auto;padding:0 16px}
+a{color:var(--gold);text-decoration:none}
+
+header{padding:20px 0 14px}
+.back{font-size:13px;color:var(--tx3);display:inline-block;margin-bottom:14px}
+.back:hover{color:var(--gold)}
+h1{font-size:22px;font-weight:650;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--tx2);font-size:14px;margin:0 0 14px}
+.stats{display:flex;gap:18px;font-size:12.5px;color:var(--tx3);border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.stats b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums}
+
+.notice{
+  background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--amber);
+  border-radius:8px;padding:12px 14px;font-size:13px;color:var(--tx2);line-height:1.7;margin:6px 0 18px;
+}
+.notice b{color:var(--tx)}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.panel>summary{
+  list-style:none;cursor:pointer;padding:13px 15px;font-size:14px;color:var(--tx);
+  display:flex;align-items:center;gap:8px;
+}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"＋";color:var(--tx3);font-size:14px;margin-left:auto}
+.panel[open]>summary::after{content:"－"}
+.panel>summary em{font-style:normal;color:var(--tx3);font-size:12px;font-weight:400}
+.panel>summary .no{
+  flex:0 0 auto;width:19px;height:19px;border-radius:50%;border:1px solid var(--line2);
+  font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--tx2);
+}
+.panel[open]>summary .no{border-color:var(--gold);color:var(--gold)}
+.pbody{padding:0 15px 15px}
+
+label.fl{display:block;font-size:12px;color:var(--tx3);margin:10px 0 5px}
+label.fl span{color:var(--tx3);font-size:11.5px}
+input[type=text],input[type=password],select,textarea{
+  width:100%;font:14px/1.6 inherit;font-family:inherit;padding:10px 12px;border-radius:8px;
+  border:1px solid var(--line2);background:var(--card);color:var(--tx);outline:none;
+}
+select{cursor:pointer}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:110px;line-height:1.8}
+button{
+  font:14px inherit;font-family:inherit;cursor:pointer;border-radius:8px;
+  border:1px solid var(--line2);background:transparent;color:var(--tx);padding:9px 14px;
+}
+button:hover{border-color:var(--tx2)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:#0a1628;font-weight:600}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:var(--tx3);margin:8px 0 0;line-height:1.7}
+.hint b{color:var(--tx2);font-weight:500}
+
+.trio{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.trio>*{flex:1 1 130px;text-align:center;justify-content:center;display:inline-flex;align-items:center;gap:6px}
+.btnfile{padding:9px 14px;border:1px solid var(--line2);border-radius:8px;font-size:14px;cursor:pointer;color:var(--tx)}
+.btnfile:hover{border-color:var(--tx2)}
+.btnfile input{display:none}
+.rec-on{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.55);color:#fca5a5;animation:breath 1.8s ease-in-out infinite}
+@keyframes breath{0%,100%{border-color:rgba(248,113,113,.55)}50%{border-color:rgba(248,113,113,.95)}}
+.rdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+
+.stage{font-size:12.5px;color:var(--tx3);margin-top:10px;line-height:1.8;empty-cells:show}
+.stage .l{display:block}
+.stage .l b{color:var(--gold);font-weight:500}
+.stage .bad{color:#fca5a5}
+.stage .good{color:var(--teal)}
+.stage:not(:empty){border-top:1px dashed var(--line);padding-top:10px}
+
+.stat2{font-size:12px;color:var(--tx3);display:inline-flex;align-items:center;gap:5px}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--tx3);flex:0 0 auto}
+.sdot.on{background:var(--teal);box-shadow:0 0 0 3px rgba(94,201,168,.14)}
+.sdot.err{background:var(--red)}
+
+.prev{width:100%;border-collapse:collapse;font-size:13px}
+.prev th{text-align:left;font-weight:500;font-size:11px;color:var(--tx3);padding:0 4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.prev td{padding:5px 4px;border-bottom:1px solid rgba(255,255,255,.055);vertical-align:middle}
+.prev td.c{width:24px;padding-left:0}
+.prev td.c input{width:15px;height:15px;accent-color:#fcd34d;cursor:pointer}
+.prev .pname{font-size:13.5px;word-break:break-word}
+.prev input[type=text]{padding:4px 6px;font-size:12.5px;background:transparent;border-color:transparent;width:100%}
+.prev input[type=text]:hover{border-color:var(--line)}
+.prev input[type=text]:focus{background:var(--card);border-color:var(--gold)}
+.prev tr.off .pname,.prev tr.off input{opacity:.4}
+.qtag{font-size:10.5px;padding:1px 5px;border-radius:4px;background:rgba(245,158,11,.16);color:var(--amber);margin-left:5px;white-space:nowrap;vertical-align:1px}
+
+.qcard{border:1px solid rgba(252,211,77,.28);background:rgba(252,211,77,.05);border-radius:9px;padding:12px 14px;margin-bottom:10px}
+.qcard .qt{font-size:14px;margin-bottom:3px;line-height:1.6}
+.qcard .qw{font-size:12px;color:var(--tx3);margin-bottom:9px;line-height:1.6}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{font-size:13px;padding:5px 11px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--tx2)}
+.opt:hover{border-color:var(--gold);color:var(--gold)}
+.opt.on{background:var(--gold);border-color:var(--gold);color:#0a1628;font-weight:600}
+.qfree{margin-top:8px;font-size:12.5px;padding:7px 10px;border-color:rgba(255,255,255,.14)}
+.qdone{font-size:12.5px;color:var(--teal);margin-top:8px}
+
+.searchwrap{margin:16px 0 10px}
+#q{width:100%;font:15px/1.5 inherit;font-family:inherit;padding:12px 14px;border-radius:10px;
+  border:1px solid var(--line2);background:var(--card);color:var(--tx);outline:none}
+#q:focus{border-color:var(--gold)}
+#q::placeholder{color:var(--tx3)}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{flex:1;padding:8px 0;font-size:13px;color:var(--tx2);border-radius:8px}
+.tabs button.on{background:var(--card);border-color:var(--tx2);color:var(--tx);font-weight:500}
+
+.zone{margin-bottom:22px}
+.zone h2{font-size:13.5px;font-weight:600;margin:0 0 8px;color:var(--tx);
+  display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:6px}
+.zone h2 .n{font-size:12px;color:var(--tx3);font-weight:400}
+.subhead{font-size:11.5px;color:var(--tx3);margin:12px 0 4px;letter-spacing:.03em}
+
+.item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.055);align-items:baseline}
+.item:last-child{border-bottom:0}
+.item .nm{flex:1;min-width:0;font-size:14.5px;word-break:break-word}
+.item .nm mark{background:rgba(252,211,77,.28);color:var(--gold);border-radius:2px;padding:0 1px}
+.item .loc{font-size:12px;color:var(--tx3);text-align:right;flex:0 0 auto;max-width:46%}
+.qty{font-size:11px;color:var(--amber);margin-left:4px}
+.tag{font-size:10.5px;padding:1px 5px;border-radius:4px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.tag.un{background:rgba(245,158,11,.16);color:var(--amber)}
+.tag.new{background:rgba(94,201,168,.16);color:var(--teal)}
+
+.empty{color:var(--tx3);font-size:14px;padding:28px 0;text-align:center;line-height:1.9}
+.empty b{color:var(--tx2);font-weight:500}
+
+.blk{border:1px solid var(--line);border-radius:9px;margin-bottom:10px;overflow:hidden;background:var(--panel)}
+.blk>summary{list-style:none;cursor:pointer;padding:11px 13px}
+.blk>summary::-webkit-details-marker{display:none}
+.blk .hd{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.blk .ct{font-size:12px;color:var(--tx3)}
+.bar{height:3px;background:rgba(255,255,255,.08);border-radius:2px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+.subblk{padding:0 13px 12px}
+.sb{margin-top:10px}
+.sh{font-size:12px;color:var(--tx3);margin-bottom:3px}
+.sh b{color:var(--tx2);font-weight:500}
+.its{font-size:13px;color:var(--tx2);line-height:1.85}
+
+.msg{font-size:14px;line-height:1.75;white-space:pre-wrap;margin-top:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:9px;padding:12px 14px;color:var(--tx)}
+.msg.user{background:transparent;color:var(--tx2);border-style:dashed}
+.msg.wait{color:var(--tx3)}
+.msg.err{color:#fca5a5;border-color:rgba(248,113,113,.3)}
+
+footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--tx3);line-height:1.9}
+footer b{color:var(--tx2);font-weight:500}
+footer p{margin:0 0 10px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:rgba(255,255,255,.07);
+  padding:1px 5px;border-radius:4px;color:var(--tx2)}
+pre{background:#0b1524;border:1px solid var(--line);border-radius:8px;padding:10px 12px;overflow-x:auto;margin:8px 0}
+pre code{background:none;padding:0;font-size:11.5px;line-height:1.7;color:var(--tx2);white-space:pre}
+
+@media (max-width:520px){
+  .trio>*{flex:1 1 0;min-width:0;padding:9px 4px;font-size:13px}
+  .prev th:first-child,.prev td.c{width:20px}
+  .prev input[type=text]{font-size:12px}
+  .item .loc{max-width:42%}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <a class="back" href="https://github.com/XinMatrix/pub-item-location">← GitHub 仓库</a>
+    <h1>口述物品台账</h1>
+    <p class="sub">把东西放哪儿说出来，回头问一句就行。</p>
+    <div class="stats">
+      <span><b id="s-n">0</b> 条记录</span>
+      <span><b id="s-a">0</b> 个区域</span>
+      <span><b id="s-m">0</b> 条本机新增</span>
+    </div>
+  </header>
+
+  <div class="notice">
+    <b>这是开源版。</b>下面那 60 条是编出来的示例——一个虚构的出租屋，不是任何人家里真实的记录。
+    清空之后填自己的就行。<b>所有数据只存在你这台设备的浏览器里</b>，没有服务器也没有账号；
+    调用模型用的是你自己填的接口和密钥。用法和已知限制写在仓库的 README 里。
+  </div>
+
+  <!-- ① 接口 -->
+  <details class="panel" id="p-cfg">
+    <summary><span class="no">1</span>接上模型<em>自己填，密钥只存本机</em></summary>
+    <div class="pbody">
+      <p class="hint" style="margin-top:0">
+        后面「整理」「提问」「问一句」都走这个接口。任何 OpenAI 兼容的地址都行，但——
+        <b>不是所有接口都允许网页直连</b>，实测见下表。
+      </p>
+
+      <label class="fl">常用接口 <span>（只是帮你填地址，模型名可以自己改）</span></label>
+      <select id="cfg-pick">
+        <option value="">— 我用自己的 —</option>
+        <option value="https://api.siliconflow.cn/v1|Qwen/Qwen2.5-7B-Instruct|硅基流动（网页可直连）">硅基流动 · api.siliconflow.cn</option>
+        <option value="https://dashscope.aliyuncs.com/compatible-mode/v1|qwen-plus|阿里百炼（网页可直连）">阿里百炼 · dashscope</option>
+        <option value="https://api.moonshot.cn/v1|moonshot-v1-8k|Kimi · api.moonshot.cn（可直连）">Kimi · api.moonshot.cn</option>
+        <option value="https://openrouter.ai/api/v1|deepseek/deepseek-chat|OpenRouter（可直连，有免费模型）">OpenRouter</option>
+        <option value="https://api.deepseek.com/v1|deepseek-chat|DeepSeek 官方（网页直连会被拦）">DeepSeek 官方 · 见下面说明</option>
+      </select>
+
+      <label class="fl">接口地址</label>
+      <input type="text" id="cfg-base" placeholder="https://api.siliconflow.cn/v1">
+      <label class="fl">模型名</label>
+      <input type="text" id="cfg-model" placeholder="Qwen/Qwen2.5-7B-Instruct">
+      <label class="fl">密钥</label>
+      <input type="password" id="cfg-key" placeholder="sk-..." autocomplete="off">
+      <label class="fl">语音转写模型 <span>（可选。留空就不支持上传录音，只能粘贴文字）</span></label>
+      <input type="text" id="cfg-stt" placeholder="如 FunAudioLLM/SenseVoiceSmall 或 whisper-1">
+
+      <div class="btn-row">
+        <button class="btn-gold" id="cfg-test">测一下通不通</button>
+        <button id="cfg-save">记住</button>
+        <span class="stat2" id="cfg-state"><span class="sdot"></span><span id="cfg-txt">还没接入</span></span>
+      </div>
+      <div class="stage" id="cfg-log"></div>
+
+      <details style="margin-top:12px">
+        <summary style="cursor:pointer;font-size:12.5px;color:var(--tx2)">连不上怎么办（跨域这件事）</summary>
+        <p class="hint">
+          网页里直接调接口，受浏览器跨域规则限制。我用 <code>OPTIONS</code> 探过一遍（2026-11-07）：
+        </p>
+        <p class="hint">
+          <b>能直连：</b>硅基流动、阿里百炼、Kimi、OpenRouter<br>
+          <b>不能直连：</b>DeepSeek 官方、Groq、多数中转站（含常见的 <code>xxx.fuhuagoogle.top</code> 这类）——它们不给跨域响应头，浏览器会拒绝。
+        </p>
+        <p class="hint">
+          手里只有不能直连的 key，两条路：
+        </p>
+        <p class="hint">
+          <b>① 换个能直连的接口</b>（推荐，一分钟注册）。<br>
+          <b>② 在自己电脑上起一个转发</b>，存成 <code>proxy.mjs</code>，<code>node proxy.mjs</code>，
+          然后把上面的接口地址填 <code>http://localhost:8787/v1</code>：
+        </p>
+        <pre><code>import http from 'node:http';
+const TARGET = 'https://api.deepseek.com/v1';
+http.createServer(async (req, res) => {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, { 'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*', 'access-control-allow-methods': '*' });
+    return res.end();
+  }
+  let body = ''; for await (const c of req) body += c;
+  const r = await fetch(TARGET + req.url.replace(/^\/v1/, ''), {
+    method: req.method,
+    headers: { 'content-type': 'application/json',
+      authorization: req.headers.authorization || '' },
+    body: body || undefined
+  });
+  res.writeHead(r.status, { 'content-type': 'application/json',
+    'access-control-allow-origin': '*' });
+  res.end(Buffer.from(await r.arrayBuffer()));
+}).listen(8787);</code></pre>
+        <p class="hint">这样密钥也不用填在网页里了。缺点是要开着那个窗口。</p>
+      </details>
+    </div>
+  </details>
+
+  <!-- ② 输入 -->
+  <details class="panel" id="p-in" open>
+    <summary><span class="no">2</span>说一遍这块怎么放的<em>录音 / 上传 / 打字，任选</em></summary>
+    <div class="pbody">
+      <div class="trio">
+        <button id="rec">🎙 <span id="rec-t">开始说</span></button>
+        <label class="btnfile">📁 上传录音<input type="file" id="file" accept="audio/*,video/mp4"></label>
+        <button id="raw-clear">清空</button>
+      </div>
+      <p class="hint" id="rec-hint" style="margin-top:0">
+        说着就行，不用管格式、不用管顺序，想到哪说到哪。中间停顿了也不用管，它一直听着，接着说就接着记。
+        说错了直接改口，模型认你最后说的那个。只有一句要留意：<b>说到「第几层」「哪个抽屉」「哪个盒子」就说清楚</b>，
+        这几层是以后能不能找到的关键。
+      </p>
+
+      <textarea id="raw" placeholder="也可以把录音转出来的文字粘在这里，或者直接手打。不用排版，怎么说的就怎么放：
+
+进门左手边这个桌子，桌面上有台灯，旁边一盒充电线，三四根。右边抽屉是药：创可贴、退烧药、两盒胃药。桌子底下收纳箱里全是 A4 纸和打印机墨盒。"></textarea>
+      <div class="btn-row" style="justify-content:space-between">
+        <span class="hint" style="margin:0"><span id="rawc">0</span> 字</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn-gold" id="run">整理成条目</button>
+        </div>
+      </div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </details>
+
+  <!-- ③ 结果 -->
+  <div id="result"></div>
+
+  <div class="searchwrap">
+    <input id="q" type="text" placeholder="搜一样东西：充电器 / 药 / 螺丝刀 / 行李箱">
+  </div>
+
+  <div class="tabs">
+    <button data-v="list" class="on">清单</button>
+    <button data-v="tree">结构</button>
+  </div>
+
+  <div id="out"></div>
+
+  <!-- 问一句 -->
+  <details class="panel" id="p-ask" style="margin-top:18px">
+    <summary>问一句<em>用第 1 步的接口</em></summary>
+    <div class="pbody">
+      <p class="hint" style="margin-top:0">
+        搜索要你先想起它叫什么，问答不用——这也是这个项目把问答当主入口的原因。
+        全部条目直接塞进上下文（几十条到几百条都放得下），不用向量库、不用索引。
+      </p>
+      <input type="text" id="ask-q" placeholder="比如：我那个充电宝丢哪了">
+      <div class="btn-row"><button class="btn-gold" id="ask">问</button></div>
+      <div id="chat"></div>
+    </div>
+  </details>
+
+  <footer>
+    <p><b>数据存在哪。</b>全在你这台浏览器的 localStorage 里，换设备、换浏览器、清缓存就没了。想留着用下面的导出。</p>
+    <p><b>想放到自己电脑上。</b>这一整页就是一个 HTML 文件，浏览器里「另存为」存下来，双击就能打开。但双击打开时是 <code>file://</code>，浏览器会禁掉麦克风和跨域请求——录音和 AI 整理都用不了，只能看清单。真要离线用，起一个本地服务。</p>
+    <p><b>为什么不是全自动。</b>上传录音后要转成文字，得接口本身支持语音转写；多数中转站没有这个能力，浏览器语音识别又依赖特定浏览器和网络。所以最稳的一条路永远是：手机输入法的语音输入 → 复制 → 粘进来。</p>
+    <div class="btn-row">
+      <button id="export">导出我的数据（JSON）</button>
+      <button id="wipe">清空本机新增</button>
+      <a href="https://xinmatrix.top/#/ledger/item-location" style="align-self:center;font-size:13px">看这个项目怎么做的 →</a>
+    </div>
+    <p style="margin-top:16px;color:var(--tx3);font-size:12px">鑫创矩阵 XinMatrix · 明码记录，不吹不藏</p>
+  </footer>
+</div>
+
+<script>
+const SEED = {"meta":{"title":"虚构出租屋 · 示例数据","note":"示例数据是编的，用来演示这套记录长什么样。清空后可以填自己的。"},"items":[{"name":"雨伞","path":["玄关","鞋柜","上层"]},{"name":"鞋油","path":["玄关","鞋柜","上层"]},{"name":"备用口罩","path":["玄关","鞋柜","上层"],"qty":20},{"name":"拖鞋","path":["玄关","鞋柜","下层"],"qty":2},{"name":"鞋拔子","path":["玄关","鞋柜","下层"]},{"name":"钥匙串","path":["玄关","门口挂钩"]},{"name":"快递刀","path":["玄关","门口挂钩"]},{"name":"台灯","path":["书桌","桌面"]},{"name":"显示器","path":["书桌","桌面"]},{"name":"键盘","path":["书桌","桌面"]},{"name":"鼠标","path":["书桌","桌面"]},{"name":"签字笔","path":["书桌","桌面","笔筒"],"qty":5},{"name":"剪刀（小）","path":["书桌","桌面","笔筒"]},{"name":"U 盘","path":["书桌","桌面","笔筒"]},{"name":"充电器","path":["书桌","右侧抽屉"]},{"name":"数据线","path":["书桌","右侧抽屉"],"qty":2},{"name":"充电宝","path":["书桌","右侧抽屉"]},{"name":"社保卡复印件","path":["书桌","左侧抽屉"]},{"name":"保修卡和说明书","path":["书桌","左侧抽屉"]},{"name":"A4 纸","path":["书桌","桌下收纳箱"]},{"name":"打印墨盒","path":["书桌","桌下收纳箱"]},{"name":"旧笔记本","path":["书桌","桌下收纳箱"]},{"name":"挂面","path":["厨房","吊柜","上层"]},{"name":"干香菇","path":["厨房","吊柜","上层"]},{"name":"咖啡豆","path":["厨房","吊柜","下层"]},{"name":"速溶咖啡","path":["厨房","吊柜","下层"]},{"name":"糖包","path":["厨房","吊柜","下层"]},{"name":"电水壶","path":["厨房","台面"]},{"name":"砧板","path":["厨房","台面"]},{"name":"杂物盒（调料、电池、橡皮筋）","path":["厨房","台面"]},{"name":"洗洁精","path":["厨房","水槽下方"]},{"name":"钢丝球","path":["厨房","水槽下方"]},{"name":"垃圾袋","path":["厨房","水槽下方"]},{"name":"牙刷（备用）","path":["卫生间","镜柜"]},{"name":"牙膏","path":["卫生间","镜柜"]},{"name":"剃须刀","path":["卫生间","镜柜"]},{"name":"白色小瓶（不知道是什么）","path":["卫生间","镜柜"],"unsure":true},{"name":"洗衣液","path":["卫生间","洗手台下方"]},{"name":"洁厕灵","path":["卫生间","洗手台下方"]},{"name":"备用毛巾","path":["卫生间","洗手台下方"],"qty":3},{"name":"眼罩","path":["卧室","床头柜","上层抽屉"]},{"name":"耳塞","path":["卧室","床头柜","上层抽屉"]},{"name":"体温计","path":["卧室","床头柜","上层抽屉"]},{"name":"退烧药","path":["卧室","床头柜","下层"]},{"name":"创可贴","path":["卧室","床头柜","下层"]},{"name":"肠胃药","path":["卧室","床头柜","下层"]},{"name":"行李箱","path":["卧室","衣柜","顶层"]},{"name":"换季被子","path":["卧室","衣柜","顶层"]},{"name":"牙膏（旅行装）","path":["卧室","衣柜","顶层","行李箱"]},{"name":"数据线（备用）","path":["卧室","衣柜","顶层","行李箱"]},{"name":"毕业证","path":["卧室","床下","收纳箱"]},{"name":"相册","path":["卧室","床下","收纳箱"]},{"name":"旧书","path":["卧室","床下","收纳箱"],"qty":15},{"name":"螺丝刀","path":["阳台","折叠桌下","工具箱"],"qty":3},{"name":"扳手","path":["阳台","折叠桌下","工具箱"]},{"name":"卷尺","path":["阳台","折叠桌下","工具箱"]},{"name":"绝缘胶带","path":["阳台","折叠桌下","工具箱"]},{"name":"拖把","path":["阳台","墙角"]},{"name":"扫帚","path":["阳台","墙角"]},{"name":"快递纸箱","path":["阳台"]}]};
+
+/* 提示词在 scripts/prompts.mjs，构建时注入——命令行测的和页面用的是同一份 */
+const PROMPT = {"extract":"你在帮一个人把家里的东西归位。他会一边看一边说，你负责把他说的这段话变成结构化清单。\n\n他的话会很乱：有口头语、有重复、说错了当场改口、有时先说位置再说东西。按他最后说的为准。\n\n只输出一个 JSON 对象，不要任何别的文字，不要解释，不要 markdown 围栏：\n{\"items\":[{\"name\":\"东西的名字\",\"path\":[\"区域\",\"子位置\",\"容器\"],\"qty\":1,\"unsure\":false}],\n \"questions\":[{\"q\":\"要问他的问题\",\"why\":\"为什么必须问\",\"options\":[\"可能的答案1\",\"可能的答案2\"]}]}\n\n规则：\n1. name 用他自己的叫法，不要改写成书面语。「装充电线那个盒子」就叫这个，别改成「线材收纳盒」。\n2. path 从大到小：区域 > 子位置 > 容器。第一层是区域，用他嘴里的叫法就行（「进门左手白色多层架子」可以，不必缩成「白架子」）。\n   他说的「第几层」「哪个抽屉」「哪个盒子」一定要落进 path——这几层是回头能不能找到的关键，丢了就白记。\n   他说了几层就写几层，别为了整齐硬凑三层，也别编他没说的层级。\n3. 他说「好像」「大概」「记不清」「可能在」的，unsure 设成 true。\n4. 一个盒子里装了好几样东西，每样单独一条，path 都写到那个盒子为止。\n5. 绝对不要编。他没提的东西不要出现，他没说的位置不要补。宁可少一条，也不能多一条编的。\n6. 只有他明确说了数量才写 qty，没说的一律 1。\n7. questions 只问那种「不问就没法用」的：东西说了但没说在哪、同一个东西可能指两件、盒子里装了什么没听清、\n   整片区域的东西是不是分层放的（这个不问，记下来就是一大堆挤在一起，等于没记）。\n   最多 3 个。数量差一两片不影响找东西，别为这个提问。自己能判断的不要问。他明确说「不用管」「回头再说」的不要问。","revise":"下面是同一次口述的三样东西：原始口述、你上一轮整理的条目、以及我问出来的补充回答。\n请按回答修正条目，输出同样格式的 JSON。\n\n规则：\n1. 只改回答里明确提到的。其他条目原样返回，不要顺手改名字、不要重新分层、不要合并拆分。\n2. 回答里说出了新东西（比如打开盒子发现里面还有别的），新增成条目，path 写到那个容器。\n3. 修正后的条目不再是「好像」的，把 unsure 改成 false。\n4. 还有不清楚的可以继续放进 questions，最多 2 个；都清楚了就给空数组。\n5. 不要输出 JSON 以外的任何文字。","ask":"你是一个家庭物品台账的检索助手。下面是全部已记录条目，每行格式：名称 | 位置路径。\n规则：\n1. 只依据这些记录回答。记录里没有的，直接说「没有记录」，并说明一种可能：这块还没录，或者名字叫得不一样。\n2. 绝不说「可能在」「应该在哪」。猜出来的位置比说不知道更糟——用户照着去找没找到，就再也不信这张表了。\n3. 同一名字有多条记录的，全部列出，不要只给一条。同名的往往是不同的东西。\n4. 位置路径是用户当时的原话，同一处可能有好几个叫法。\n5. 不要做精确计数。你数不准，给个错数字比不给更糟。\n6. 标了「当时没说准」或「存疑」的，要说明这条位置本身没确认过。\n7. 中文，简短，一般不超过四句。"};
+
+const KEY  = "loc.demo.v1";
+const CKEY = "loc.demo.cfg.v1";
+
+const $ = id => document.getElementById(id);
+const esc = s => (s == null ? "" : String(s)).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => (s || "").toLowerCase().replace(/\s+/g, "");
+function splitPath(s){
+  return (s || "").split(/[>＞\/、,，]/).map(x => x.trim()).filter(Boolean);
+}
+
+/* ================= 存取 ================= */
+function loadMine(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch(e){ return []; }
+}
+function saveMine(list){
+  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch(e){}
+}
+function allItems(){ return SEED.items.concat(loadMine()); }
+
+function cfg(){
+  try { return JSON.parse(localStorage.getItem(CKEY) || "{}"); } catch(e){ return {}; }
+}
+function saveCfg(){
+  const c = {
+    base: $("cfg-base").value.trim(),
+    model: $("cfg-model").value.trim(),
+    key: $("cfg-key").value.trim(),
+    stt: $("cfg-stt").value.trim()
+  };
+  localStorage.setItem(CKEY, JSON.stringify(c));
+  paintCfgState();
+}
+function fillCfg(){
+  const c = cfg();
+  $("cfg-base").value  = c.base  || "";
+  $("cfg-model").value = c.model || "";
+  $("cfg-key").value   = c.key   || "";
+  $("cfg-stt").value   = c.stt   || "";
+  paintCfgState();
+}
+function paintCfgState(){
+  const c = cfg();
+  const ok = !!(c.base && c.model && c.key);
+  $("cfg-state").querySelector(".sdot").className = "sdot" + (ok ? " on" : "");
+  $("cfg-txt").textContent = ok ? ("已填好 · " + c.model) : "还没接入";
+}
+
+/* ================= 调模型 ================= */
+// 输入框里的值优先于 localStorage：填完不用非点「记住」也能直接用
+function liveCfg(){
+  const c = cfg();
+  const pick = (id, fallback) => { const v = ($(id).value || "").trim(); return v || fallback || ""; };
+  return {
+    base:  pick("cfg-base",  c.base),
+    model: pick("cfg-model", c.model),
+    key:   pick("cfg-key",   c.key),
+    stt:   pick("cfg-stt",   c.stt)
+  };
+}
+function noCfg(){
+  const c = liveCfg();
+  return !(c.base && c.model && c.key);
+}
+function diag(e){
+  const m = String((e && e.message) || e);
+  if (/Failed to fetch|NetworkError|Load failed|network error/i.test(m)){
+    return "连不上这个接口。最可能是它不允许网页直连（跨域被浏览器拦下了），也可能是地址写错或网络不通。"
+      + "实测能直连的是：硅基流动、阿里百炼、Kimi、OpenRouter。点上面「连不上怎么办」有现成的转发脚本。";
+  }
+  if (/401|403|Unauthorized|invalid.*key|api.?key/i.test(m)) return "密钥不对或没权限：" + m;
+  if (/404|model/i.test(m)) return "模型名可能不对，或者这个接口没有这个模型：" + m;
+  return m;
+}
+async function llm(messages, opt){
+  opt = opt || {};
+  const c = liveCfg();
+  if (!(c.base && c.model && c.key)) throw new Error("NO_CFG");
+  const t0 = Date.now();
+  let res;
+  try {
+    res = await fetch(c.base.replace(/\/+$/, "") + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + c.key },
+      body: JSON.stringify({
+        model: c.model,
+        messages: messages,
+        temperature: opt.temp == null ? 0.1 : opt.temp,
+        max_tokens: opt.max || 4000
+      })
+    });
+  } catch(e){
+    const err = new Error(diag(e)); err.hint = true; throw err;
+  }
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || j.error){
+    const err = new Error(diag("HTTP " + res.status + " " + ((j.error && (j.error.message || j.error.code)) || "")));
+    err.hint = true; throw err;
+  }
+  const txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
+  return { text: txt, ms: Date.now() - t0 };
+}
+
+/* 从可能带围栏、带前言后语的回答里抠出 JSON */
+function pickJSON(t){
+  if (!t) return null;
+  let s = String(t).trim();
+  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fence) s = fence[1].trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a >= 0 && b > a) s = s.slice(a, b + 1);
+  try { return JSON.parse(s); } catch(e){}
+  try { return JSON.parse(s.replace(/,\s*([}\]])/g, "$1")); } catch(e){}
+  return null;
+}
+
+/* ================= 提示词（在 scripts/prompts.mjs） ================= */
+
+/* ================= 读文字 → 条目 ================= */
+const MAXCHUNK = 1500;
+function chunkText(t, max){
+  const parts = [];
+  let buf = "";
+  // 不用后行断言（旧 Safari 不支持），改成整体匹配句子
+  const segs = String(t).match(/[^。！？；\n]*[。！？；\n]+|[^。！？；\n]+$/g) || [String(t)];
+  segs.forEach(s => {
+    if (buf && (buf.length + s.length) > max){ parts.push(buf); buf = s; }
+    else buf += s;
+  });
+  if (buf.trim()) parts.push(buf);
+  return parts.length ? parts : [String(t)];
+}
+
+const S = { items: [], questions: [], answers: {}, chosen: {}, raw: "", busy: false };
+
+function stage(html, cls){
+  const box = $("stage");
+  const line = document.createElement("span");
+  line.className = "l" + (cls ? " " + cls : "");
+  line.innerHTML = html;
+  box.appendChild(line);
+}
+function clearStage(){ $("stage").innerHTML = ""; }
+// 进度用它：覆盖上一次，不刷屏
+function setStage(html, cls){
+  $("stage").innerHTML = '<span class="l' + (cls ? " " + cls : "") + '">' + html + '</span>';
+}
+
+function normItem(x){
+  if (!x || typeof x !== "object") return null;
+  const name = String(x.name || "").trim();
+  if (!name) return null;
+  let path = Array.isArray(x.path) ? x.path : splitPath(String(x.path || ""));
+  path = path.map(p => String(p || "").trim()).filter(Boolean);
+  const qty = Number(x.qty);
+  return {
+    name: name,
+    path: path,
+    qty: (qty > 0 && qty < 1000) ? qty : 1,
+    unsure: !!x.unsure,
+    note: x.note ? String(x.note) : ""
+  };
+}
+function dedupe(list){
+  const seen = {};
+  const out = [];
+  list.forEach(it => {
+    const k = norm(it.name) + "|" + it.path.map(norm).join(">");
+    if (seen[k]){
+      const prev = seen[k];
+      if (it.qty > 1) prev.qty = (prev.qty || 1) + it.qty;
+      return;
+    }
+    seen[k] = it;
+    out.push(it);
+  });
+  return out;
+}
+
+async function extractAll(text){
+  const chunks = chunkText(text, MAXCHUNK);
+  const items = [];
+  const qs = [];
+  let failed = 0;
+
+  // 一段抽不出来就切两半再抽。接口偶尔会在半路把输出截断，
+  // 截断的 JSON 解析必然失败——这时候直接丢掉整段最伤，切小重来能救回来。
+  async function one(piece, depth){
+    if (depth) setStage("这块没返回完整（多半是被截断了），切小一点重试…");
+    const pre = depth > 0
+      ? "（这是整段口述的一部分。只报这部分里提到的，别补别处的内容。）\n\n"
+      : "";
+    try {
+      const r = await llm([
+        { role: "system", content: PROMPT.extract },
+        { role: "user", content: pre + piece }
+      ], { max: 4000 });
+      const j = pickJSON(r.text);
+      if (j){
+        return {
+          items: (j.items || []).map(normItem).filter(Boolean),
+          questions: (j.questions || []).filter(q => q && q.q)
+        };
+      }
+      throw new Error("返回的不是完整 JSON（多半被截断了）");
+    } catch(e){
+      if (e.message === "NO_CFG") throw e;
+      if (/连不上|密钥|没有权限|模型名/.test(e.message)) throw e;  // 配置问题，切开重试也没用
+      if (depth < 2 && piece.length > 500){
+        let mid = Math.floor(piece.length / 2);
+        const cut = piece.lastIndexOf("。", mid);
+        if (cut > piece.length * 0.35) mid = cut + 1;
+        const a = await one(piece.slice(0, mid), depth + 1);
+        const b = await one(piece.slice(mid), depth + 1);
+        return { items: a.items.concat(b.items), questions: a.questions.concat(b.questions) };
+      }
+      throw e;
+    }
+  }
+
+  for (let i = 0; i < chunks.length; i++){
+    const tag = chunks.length > 1 ? "第 " + (i + 1) + "/" + chunks.length + " 段" : "这一整段";
+    if (chunks.length > 1) setStage("读" + tag + "（共 " + chunks.length + " 段）…");
+    try {
+      const r = await one(chunks[i], 0);
+      items.push.apply(items, r.items);
+      qs.push.apply(qs, r.questions);
+    } catch(e){
+      if (e.message === "NO_CFG") throw e;
+      failed++;
+      stage(tag + " 失败：" + esc(e.message), "bad");
+      if (/连不上|密钥|没有权限|模型名/.test(e.message)) break;
+    }
+  }
+
+  // 问题去重、最多 3 个
+  const seen = {};
+  const q2 = [];
+  qs.forEach(q => {
+    const k = norm(String(q.q)).slice(0, 24);
+    if (!k || seen[k]) return;
+    seen[k] = 1;
+    q2.push({
+      q: String(q.q),
+      why: q.why ? String(q.why) : "",
+      options: Array.isArray(q.options) ? q.options.map(String).slice(0, 4) : []
+    });
+  });
+  return { items: dedupe(items), questions: q2.slice(0, 3), failed: failed };
+}
+
+function runExtract(){
+  const text = $("raw").value.trim();
+  if (!text){ alert("先在上面说一段，或者粘一段话进来。"); return; }
+  if (noCfg()){ alert("先去第 1 步把接口地址、模型名、密钥填好，点「记住」。"); $("p-cfg").open = true; return; }
+  if (S.busy) return;
+
+  S.busy = true;
+  $("run").disabled = true;
+  $("run").textContent = "整理中…";
+  clearStage();
+  S.raw = text;
+  S.answers = {};
+  S.chosen = {};
+
+  extractAll(text).then(res => {
+    if (!res.items.length){
+      stage("一条都没抽出来。" + (res.failed ? "接口那边可能有问题，看上面的报错。" : "换个说法再试一次，或者确认这段话里真的在讲东西放哪。"), "bad");
+      return;
+    }
+    S.items = res.items;
+    S.questions = res.questions;
+    S.items.forEach((_, i) => { S.chosen[i] = true; });
+    stage("抽出 <b>" + res.items.length + "</b> 条" +
+      (res.questions.length ? "，还有 <b>" + res.questions.length + "</b> 个地方要你补一句" : "，没有需要追问的") +
+      "。下面核对一下。", "good");
+    paintResult();
+    $("result").scrollIntoView({ block: "start", behavior: "smooth" });
+  }).catch(e => {
+    stage("失败：" + esc(e.message), "bad");
+  }).finally(() => {
+    S.busy = false;
+    $("run").disabled = false;
+    $("run").textContent = "整理成条目";
+  });
+}
+
+/* ================= 结果预览 ================= */
+function paintResult(){
+  const box = $("result");
+  if (!S.items.length){ box.innerHTML = ""; return; }
+  const on = S.items.filter((_, i) => S.chosen[i]).length;
+
+  let h = '<div class="panel" style="margin-bottom:12px"><div class="pbody" style="padding-top:14px">';
+  h += '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">' +
+       '<div style="font-size:14px">认出来的东西<span class="qtag" style="background:rgba(94,201,168,.16);color:var(--teal)">AI 整理</span></div>' +
+       '<div style="font-size:12px;color:var(--tx3)"><b id="rn" style="color:var(--gold)">' + on + '</b> / ' + S.items.length + ' 条</div></div>';
+  h += '<p class="hint" style="margin:0 0 10px">名字和位置都能直接改。不想要哪条，把左边勾去掉。位置层级用 <code>&gt;</code> 分隔。</p>';
+  h += '<table class="prev"><thead><tr><th></th><th>东西</th><th>在哪</th></tr></thead><tbody>';
+  S.items.forEach((it, i) => {
+    h += '<tr class="' + (S.chosen[i] ? "" : "off") + '" data-i="' + i + '">' +
+      '<td class="c"><input type="checkbox" ' + (S.chosen[i] ? "checked" : "") + ' data-chk="' + i + '"></td>' +
+      '<td><div class="pname">' + esc(it.name) +
+        (it.qty > 1 ? ' <span class="qty">×' + it.qty + '</span>' : '') +
+        (it.unsure ? '<span class="qtag">存疑</span>' : '') +
+        (it.note ? '<div class="hint" style="margin:2px 0 0">' + esc(it.note) + '</div>' : '') +
+      '</div></td>' +
+      '<td><input type="text" data-path="' + i + '" value="' + esc(it.path.join(" > ")) + '"></td>' +
+      '</tr>';
+  });
+  h += '</tbody></table>';
+  h += '<div class="btn-row"><button class="btn-gold" id="accept">加进台账</button>' +
+       '<button id="drop">全部不要</button></div>';
+  h += '</div></div>';
+
+  if (S.questions.length){
+    h += '<div class="panel" style="margin-bottom:12px"><div class="pbody" style="padding-top:14px">';
+    h += '<div style="font-size:14px;margin-bottom:4px">要你补一句</div>';
+    h += '<p class="hint" style="margin:0 0 10px">这些问题不回答，记下来也用不上——要么位置没法确定，要么不知道盒子里装的是什么。点一下就行，不想点就当没这回事。</p>';
+    S.questions.forEach((q, qi) => {
+      const picked = S.answers[qi];
+      h += '<div class="qcard" data-qi="' + qi + '">';
+      h += '<div class="qt">' + (qi + 1) + '. ' + esc(q.q) + '</div>';
+      if (q.why) h += '<div class="qw">' + esc(q.why) + '</div>';
+      h += '<div class="opts">';
+      (q.options || []).forEach((o, oi) => {
+        h += '<button class="opt' + (picked === o ? " on" : "") + '" data-qi="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>';
+      });
+      h += '</div>';
+      h += '<input type="text" class="qfree" data-qi="' + qi + '" placeholder="都不对？自己写一句" value="' +
+        (picked && (q.options || []).indexOf(picked) < 0 ? esc(picked) : "") + '">';
+      if (picked) h += '<div class="qdone">记下了：' + esc(picked) + '</div>';
+      h += '</div>';
+    });
+    h += '<div class="btn-row"><button class="btn-gold" id="revise">按回答修正</button>' +
+         '<span class="hint" style="margin:0">会把原始口述和回答一起再发给模型，修正上面那张表。</span></div>';
+    h += '</div></div>';
+  }
+
+  box.innerHTML = h;
+  bindResult();
+}
+
+function bindResult(){
+  const box = $("result");
+  box.querySelectorAll("[data-chk]").forEach(cb => {
+    cb.addEventListener("change", () => {
+      const i = +cb.dataset.chk;
+      S.chosen[i] = cb.checked;
+      cb.closest("tr").classList.toggle("off", !cb.checked);
+      const n = $("rn");
+      if (n) n.textContent = S.items.filter((_, k) => S.chosen[k]).length;
+    });
+  });
+  box.querySelectorAll("[data-path]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      S.items[+inp.dataset.path].path = splitPath(inp.value);
+    });
+  });
+  box.querySelectorAll(".opt").forEach(b => {
+    b.addEventListener("click", () => {
+      const qi = +b.dataset.qi;
+      const q = S.questions[qi];
+      const val = q.options[+b.dataset.o];
+      S.answers[qi] = (S.answers[qi] === val) ? undefined : val;
+      paintResult();
+    });
+  });
+  box.querySelectorAll(".qfree").forEach(inp => {
+    inp.addEventListener("change", () => {
+      const qi = +inp.dataset.qi;
+      const v = inp.value.trim();
+      if (v) S.answers[qi] = v;
+      else if (S.answers[qi] && (S.questions[qi].options || []).indexOf(S.answers[qi]) < 0) S.answers[qi] = undefined;
+      paintResult();
+    });
+  });
+
+  const acc = $("accept");
+  if (acc) acc.addEventListener("click", accept);
+  const drop = $("drop");
+  if (drop) drop.addEventListener("click", () => {
+    S.items = []; S.questions = []; S.answers = {}; S.chosen = {};
+    paintResult();
+    clearStage();
+  });
+  const rev = $("revise");
+  if (rev) rev.addEventListener("click", revise);
+}
+
+function accept(){
+  const mine = loadMine();
+  let n = 0;
+  S.items.forEach((it, i) => {
+    if (!S.chosen[i] || !it.path.length) return;
+    mine.push({
+      name: it.name, path: it.path, qty: it.qty,
+      unsure: it.unsure || undefined,
+      note: it.note || undefined,
+      mine: true, ts: Date.now()
+    });
+    n++;
+  });
+  saveMine(mine);
+  S.items = []; S.questions = []; S.answers = {}; S.chosen = {};
+  paintResult();
+  paint();
+  clearStage();
+  stage("加进去 <b>" + n + "</b> 条。下面清单里带「你加的」标记的就是。", "good");
+  $("q").scrollIntoView({ block: "start", behavior: "smooth" });
+}
+
+async function revise(){
+  const qa = Object.keys(S.answers)
+    .filter(k => S.answers[k])
+    .map(k => ({ 问: S.questions[k].q, 答: S.answers[k] }));
+  if (!qa.length){ alert("先在上面选一个答案，或者自己写一句。"); return; }
+  const rev = $("revise");
+  rev.disabled = true;
+  rev.textContent = "修正中…";
+  try {
+    const payload = {
+      原始口述: S.raw.slice(0, 4000),
+      上一版条目: S.items.map(it => ({ name: it.name, path: it.path, qty: it.qty, unsure: it.unsure })),
+      补充回答: qa
+    };
+    const r = await llm([
+      { role: "system", content: PROMPT.revise },
+      { role: "user", content: JSON.stringify(payload, null, 1) }
+    ], { max: 4000 });
+    const j = pickJSON(r.text);
+    if (!j || !Array.isArray(j.items)) throw new Error("模型这次没给出能解析的 JSON，再点一次试试。");
+    const items = dedupe(j.items.map(normItem).filter(Boolean));
+    if (!items.length) throw new Error("修正后一条都不剩了，应该是模型理解偏了，重试或手动改。");
+    S.items = items;
+    S.questions = (j.questions || []).filter(q => q && q.q).slice(0, 2).map(q => ({
+      q: String(q.q), why: q.why ? String(q.why) : "",
+      options: Array.isArray(q.options) ? q.options.map(String).slice(0, 4) : []
+    }));
+    S.answers = {};
+    S.chosen = {};
+    S.items.forEach((_, i) => { S.chosen[i] = true; });
+    stage("按你的回答改了，现在是 <b>" + items.length + "</b> 条。", "good");
+    paintResult();
+  } catch(e){
+    alert(e.message === "NO_CFG" ? "先去第 1 步填接口。" : e.message);
+  } finally {
+    if ($("revise")){ $("revise").disabled = false; $("revise").textContent = "按回答修正"; }
+  }
+}
+
+/* ================= 录音 / 上传 ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recOn = false, recBase = "", recFinals = "";
+
+if (!SR){
+  $("rec").dataset.off = "1";
+  $("rec-hint").innerHTML = '这个浏览器没有语音识别接口（Chrome、Edge、Safari 有，Firefox 没有）。' +
+    '用「上传录音」或直接粘贴文字也一样——<b>粘文字其实是最稳的一条路</b>。';
+}
+
+$("rec").addEventListener("click", () => {
+  if (!SR){ alert("这个浏览器不支持网页里直接转写语音。用手机输入法的语音输入，把字复制过来最快。"); return; }
+  if (location.protocol === "file:"){
+    alert("双击打开的文件（file://）浏览器不给麦克风权限。起一个本地静态服务（http://localhost:8000 之类）再打开这一页。");
+    return;
+  }
+  if (recOn) { stopRec(); return; }
+  startRec();
+});
+
+function startRec(){
+  try {
+    rec = new SR();
+  } catch(e){ alert("起不来录音：" + e.message); return; }
+  rec.lang = "zh-CN";
+  rec.continuous = true;
+  rec.interimResults = true;
+  recBase = $("raw").value;
+  if (recBase && !/\s$/.test(recBase)) recBase += "\n";
+
+  // finals 是这一轮已经定稿的文字，interim 是还在飘的最后一两句
+  recFinals = "";
+  rec.onresult = ev => {
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++){
+      const r = ev.results[i];
+      if (r.isFinal) recFinals += r[0].transcript;
+      else interim += r[0].transcript;
+    }
+    $("raw").value = recBase + recFinals + interim;
+    $("rawc").textContent = $("raw").value.length;
+  };
+  rec.onerror = ev => {
+    const m = ev.error;
+    if (m === "not-allowed" || m === "service-not-allowed"){
+      stopRec();
+      alert("麦克风被拒了，或者这台设备用不了网页语音识别。改用输入法的语音输入，把文字粘过来。");
+    } else if (m === "network"){
+      stopRec();
+      alert("语音识别服务连不上（它要用厂商的服务器）。换成粘贴文字。");
+    } else if (m === "no-speech"){
+      // 沉默不算错误，继续听
+    }
+  };
+  rec.onend = () => {
+    if (recOn){ try { rec.start(); } catch(e){} }
+  };
+  try { rec.start(); } catch(e){ alert("启动失败：" + e.message); return; }
+  recOn = true;
+  $("rec").classList.add("rec-on");
+  $("rec-t").innerHTML = '<span class="rdot"></span> 说完，停';
+  $("rec-hint").innerHTML = '<b style="color:#fca5a5">在听…</b>想到哪说到哪，停顿不打断。说完了点上面那个按钮。';
+}
+
+function stopRec(){
+  recOn = false;
+  if (rec){ try { rec.stop(); } catch(e){} rec = null; }
+  $("rec").classList.remove("rec-on");
+  $("rec-t").textContent = "接着说";
+  $("rec-hint").innerHTML = '已经接在后面了。可以再点一次接着往下说，也可以直接「整理成条目」。';
+  $("rawc").textContent = $("raw").value.length;
+}
+
+/* 上传音频：只有配了转写模型才走 */
+$("file").addEventListener("change", async ev => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const c = liveCfg();
+  if (!c.stt){
+    alert("要先在第 1 步填一个「语音转写模型」，上传的录音才能变成文字。\n\n"
+      + "多数中转站没有这个能力；硅基流动有（如 FunAudioLLM/SenseVoiceSmall）。\n\n"
+      + "没配也行——用手机输入法的语音输入说一遍，把字粘进来，效果一样。");
+    ev.target.value = "";
+    return;
+  }
+  if (noCfg()){ alert("先去第 1 步填接口。"); ev.target.value = ""; return; }
+  clearStage();
+  stage("正在转写 " + esc(f.name) + "（" + (f.size / 1048576).toFixed(1) + " MB）…");
+  const fd = new FormData();
+  fd.append("file", f);
+  fd.append("model", c.stt);
+  try {
+    const res = await fetch(c.base.replace(/\/+$/, "") + "/audio/transcriptions", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + c.key },
+      body: fd
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || j.error){
+      throw new Error("HTTP " + res.status + " " + ((j.error && (j.error.message || j.error.code)) || ""));
+    }
+    const text = j.text || (j.segments || []).map(s => s.text).join("") || "";
+    if (!text.trim()) throw new Error("接口返回了，但里面没有文字。");
+    const cur = $("raw").value.trim();
+    $("raw").value = (cur ? cur + "\n" : "") + text.trim();
+    $("rawc").textContent = $("raw").value.length;
+    stage("转好了，<b>" + text.length + "</b> 字，已经放进上面的框里。看一眼有没有听错的，然后点「整理成条目」。", "good");
+  } catch(e){
+    stage("转写失败：" + esc(diag(e)) +
+      '<br><span style="color:var(--tx3)">这条路走不通就用输入法的语音输入，把文字粘进来，一样能整理。</span>', "bad");
+  } finally {
+    ev.target.value = "";
+  }
+});
+
+/* ================= 清单 / 结构 ================= */
+const ALIAS = {
+  "除虫":"杀虫", "杀虫剂":"杀虫", "充电线":"数据线", "移动电源":"充电宝",
+  "胃药":"肠胃", "感冒":"退烧", "改锥":"螺丝刀", "起子":"螺丝刀",
+  "剪子":"剪刀", "止血":"创可贴", "安眠":"助眠"
+};
+function terms(q){
+  const t = norm(q);
+  if (!t) return [];
+  const out = [t];
+  if (ALIAS[t]) out.push(norm(ALIAS[t]));
+  return out;
+}
+function hit(it, ts){
+  const hay = norm(it.name + " " + it.path.join(" ") + " " + (it.note || ""));
+  return ts.some(t => hay.includes(t));
+}
+function hl(text, ts){
+  let out = esc(text);
+  ts.forEach(t => {
+    if (t.length < 1) return;
+    const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "gi");
+    out = out.replace(re, "<mark>$1</mark>");
+  });
+  return out;
+}
+
+function renderList(list, ts){
+  if (!list.length) return "";
+  const zones = [];
+  list.forEach(it => { const z = it.path[0] || "（没说在哪）"; if (!zones.includes(z)) zones.push(z); });
+  let html = "";
+  zones.forEach(z => {
+    const group = list.filter(it => (it.path[0] || "（没说在哪）") === z);
+    html += '<section class="zone"><h2><span>' + esc(z) + '</span><span class="n">' + group.length + ' 条</span></h2>';
+    const subs = [];
+    group.forEach(it => { const s = it.path[1] || ""; if (!subs.includes(s)) subs.push(s); });
+    subs.forEach(s => {
+      const g = group.filter(it => (it.path[1] || "") === s);
+      if (s) html += '<div class="subhead">' + esc(s) + '</div>';
+      g.forEach(it => {
+        const rest = it.path.slice(2).join(" › ");
+        html += '<div class="item"><div class="nm">' + hl(it.name, ts) +
+          (it.qty > 1 ? '<span class="qty">×' + it.qty + '</span>' : '') +
+          (it.mine ? '<span class="tag new">你加的</span>' : '') +
+          (it.unsure ? '<span class="tag un">当时没说准</span>' : '') +
+          '</div><div class="loc">' + esc(s ? rest : "散放在这一片") + '</div></div>';
+        if (it.note) html += '<div class="subhead" style="margin:-4px 0 4px 0">↳ ' + esc(it.note) + '</div>';
+      });
+    });
+    html += '</section>';
+  });
+  return html;
+}
+
+function renderTree(list){
+  if (!list.length) return "";
+  const zones = {};
+  list.forEach(it => { const z = it.path[0] || "（没说在哪）"; (zones[z] = zones[z] || []).push(it); });
+  const names = Object.keys(zones).sort((a, b) => zones[b].length - zones[a].length);
+  const max = Math.max.apply(null, names.map(n => zones[n].length));
+  let html = "";
+  names.forEach(z => {
+    const g = zones[z];
+    const w = Math.round(g.length / max * 100);
+    html += '<details class="blk"><summary><div class="hd"><span>' + esc(z) + '</span>' +
+      '<span class="ct">' + g.length + ' 条</span></div>' +
+      '<div class="bar"><i style="width:' + w + '%"></i></div></summary><div class="subblk">';
+    const subs = {};
+    g.forEach(it => { const s = it.path[1] || "散放在这一片"; (subs[s] = subs[s] || []).push(it); });
+    Object.keys(subs).sort((a, b) => subs[b].length - subs[a].length).forEach(s => {
+      html += '<div class="sb"><div class="sh"><b>' + esc(s) + '</b> ' + subs[s].length + ' 条</div>' +
+        '<div class="its">' + subs[s].map(it => esc(it.name) + (it.note ? '（' + esc(it.note) + '）' : '')).join(" · ") + '</div></div>';
+    });
+    html += '</div></details>';
+  });
+  return html;
+}
+
+let VIEW = "list";
+function paint(){
+  const q = $("q").value.trim();
+  const ts = terms(q);
+  const list = allItems().map(it => Object.assign({}, it, { mine: !!it.mine }));
+  const shown = ts.length ? list.filter(it => hit(it, ts)) : list;
+
+  $("s-n").textContent = list.length;
+  $("s-a").textContent = new Set(list.map(i => i.path[0] || "?")).size;
+  $("s-m").textContent = loadMine().length;
+
+  const out = $("out");
+  if (!shown.length){
+    out.innerHTML = '<div class="empty">没有记录。<br><b>要么这块还没录，要么它叫的不是这个名字。</b><br>' +
+      (ts.length ? '换个词试试，或者去下面「问一句」。' : '') + '</div>';
+    return;
+  }
+  const head = ts.length ? '<div class="subhead" style="margin:0 0 10px">找到 ' + shown.length + ' 条</div>' : '';
+  out.innerHTML = head + (VIEW === "tree" ? renderTree(shown) : renderList(shown, ts));
+}
+
+/* ================= 问答 ================= */
+function ctxText(){
+  return allItems().map(i =>
+    i.name + " | " + i.path.join(">") + (i.note ? " | 补充：" + i.note : "")
+  ).join("\n");
+}
+function sysPrompt(){ return PROMPT.ask; }
+
+async function ask(){
+  const q = $("ask-q").value.trim();
+  const chat = $("chat");
+  if (!q) return;
+  chat.innerHTML += '<div class="msg user">' + esc(q) + '</div>';
+  if (noCfg()){
+    chat.innerHTML += '<div class="msg wait">先在第 1 步把接口地址、模型名、密钥填好，点「记住」。</div>';
+    $("p-cfg").open = true;
+    return;
+  }
+  const wait = document.createElement("div");
+  wait.className = "msg wait";
+  wait.textContent = "在问…";
+  chat.appendChild(wait);
+  try {
+    const r = await llm([
+      { role: "system", content: sysPrompt() + "\n\n全部条目：\n" + ctxText() },
+      { role: "user", content: q }
+    ], { temp: 0.2 });
+    wait.className = "msg";
+    wait.textContent = r.text || "（空回答）";
+    chat.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch(e){
+    wait.className = "msg err";
+    wait.textContent = e.message === "NO_CFG" ? "还没接入模型。" : e.message;
+  }
+}
+
+/* ================= 事件 ================= */
+$("cfg-pick").addEventListener("change", e => {
+  const v = e.target.value;
+  if (!v) return;
+  const p = v.split("|");
+  $("cfg-base").value = p[0] || "";
+  $("cfg-model").value = p[1] || "";
+});
+
+$("cfg-test").addEventListener("click", async () => {
+  const log = $("cfg-log");
+  log.innerHTML = "";
+  saveCfg();
+  if (noCfg()){ log.innerHTML = '<span class="l bad">三格都要填。</span>'; return; }
+  log.innerHTML = '<span class="l">发一个最小的请求试试…</span>';
+  try {
+    const r = await llm([{ role: "user", content: "回答一个字：好" }], { max: 10, temp: 0 });
+    log.innerHTML = '<span class="l good">通了 · ' + r.ms + ' 毫秒 · 回的是「' + esc(r.text.trim().slice(0, 20)) + '」</span>' +
+      '<span class="l">可以往下走了。</span>';
+  } catch(e){
+    log.innerHTML = '<span class="l bad">' + esc(e.message) + '</span>';
+  }
+});
+
+$("cfg-save").addEventListener("click", () => {
+  saveCfg();
+  const t = $("cfg-txt");
+  t.textContent = "记下了";
+  setTimeout(paintCfgState, 1200);
+});
+
+$("q").addEventListener("input", paint);
+document.querySelectorAll(".tabs button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
+    b.classList.add("on");
+    VIEW = b.dataset.v;
+    paint();
+  });
+});
+
+$("raw").addEventListener("input", () => { $("rawc").textContent = $("raw").value.length; });
+$("raw-clear").addEventListener("click", () => {
+  if ($("raw").value.trim() && !confirm("清空这段文字？已经加进台账的不会动。")) return;
+  $("raw").value = "";
+  $("rawc").textContent = "0";
+  clearStage();
+});
+$("run").addEventListener("click", runExtract);
+$("ask").addEventListener("click", ask);
+$("ask-q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+
+$("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ items: loadMine() }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "我的物品台账.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$("wipe").addEventListener("click", () => {
+  if (!confirm("清掉你加的条目？示例数据会保留。")) return;
+  saveMine([]);
+  paint();
+});
+
+fillCfg();
+// 第一次来（还没存过接口）就把第 1 步展开，省得他找不到要填什么
+if (!(cfg().base && cfg().key)) $("p-cfg").open = true;
+paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# 录音和转写是个人数据，留在本机
+录音/
+转写/
+条目/
+.cache/
+*.m4a
+*.wav
+*.mp3
+
+node_modules/
+.DS_Store
+Thumbs.db
