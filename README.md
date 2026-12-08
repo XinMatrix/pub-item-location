@@ -85,3 +85,7 @@ MIT。拿去改成自己的，不用问我。
 ---
 
 A single-file, no-backend tool: describe where things are, in your own words. It turns that into a searchable, askable inventory. Bring your own OpenAI-compatible endpoint. Everything stays in your browser. MIT licensed.
+
+## 社区友链
+
+- [LINUX DO](https://linux.do/)
